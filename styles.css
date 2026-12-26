@@ -1056,3 +1056,28 @@ a:hover, a:focus-visible { color: var(--gold); }
   box-shadow: 0 0 0 3px rgba(198,161,91,.45);
 }
 .mknames span { font-size: 13px; }
+
+/* Short / Full view toggle */
+.viewtoggle {
+  min-height: 40px;
+  padding: 6px 14px;
+  margin-right: 8px;
+  font: inherit;
+  font-size: 15px;
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  cursor: pointer;
+}
+.viewtoggle[aria-pressed="true"] {
+  background: var(--gold);
+  color: #1a120a;
+  border-color: var(--gold);
+}
+.shortview { display: none; font-size: 1.05em; line-height: 1.45; margin: 0.6em 0 0.8em; }
+body.shortmode .shortview { display: block; }
+body.shortmode .more, 
+body.shortmode .scale, 
+body.shortmode details.more,
+body.shortmode .brief { display: none !important; }
