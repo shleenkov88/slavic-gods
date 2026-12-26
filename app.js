@@ -674,3 +674,109 @@
     });
   });
 })();
+
+/* Enhanced map filters: gods, periods, simple clusters (Dec 2026) */
+(function () {
+  var godMap = {
+    kiev: 'perun mokosh dazhbog khors stribog simargl',
+    novgorod: 'perun',
+    zbruch: 'mokosh',
+    arkona: 'svantevit',
+    karenza: 'svantevit',
+    szczecin: 'triglav',
+    wolin: 'triglav',
+    wolgast: 'svarozhich',
+    havelberg: 'yarovit',
+    starigard: 'prove',
+    plune: 'prove',
+    retra: 'svarozhich',
+    grossraden: 'relic'
+  };
+  var periodMap = {
+    kiev: 'x',
+    novgorod: 'x',
+    zbruch: 'x',
+    arkona: 'xii',
+    karenza: 'xii',
+    szczecin: 'xii',
+    wolin: 'xii',
+    wolgast: 'xii',
+    havelberg: 'xii',
+    starigard: 'xii',
+    plune: 'xii',
+    retra: 'xi',
+    grossraden: 'ix'
+  };
+
+  document.querySelectorAll('.mk').forEach(function (mk) {
+    var id = mk.getAttribute('data-id');
+    if (godMap[id]) mk.setAttribute('data-gods', godMap[id]);
+    if (periodMap[id]) mk.setAttribute('data-period', periodMap[id]);
+  });
+
+  var bar = document.querySelector('.mapfilters');
+  if (!bar) return;
+
+  // Add god and period buttons
+  var extra = document.createElement('div');
+  extra.className = 'mapfilters';
+  extra.innerHTML = 
+    '<button type="button" data-god="perun">Перун</button>' +
+    '<button type="button" data-god="veles">Велес</button>' +
+    '<button type="button" data-god="mokosh">Мокошь</button>' +
+    '<button type="button" data-god="svantevit">Свентовит</button>' +
+    '<button type="button" data-period="x">X век</button>' +
+    '<button type="button" data-period="xii">XI–XII</button>' +
+    '<button type="button" data-period="later">Позже</button>';
+  bar.parentNode.insertBefore(extra, bar.nextSibling);
+
+  function applyFilter(attr, value) {
+    document.querySelectorAll('.mk').forEach(function (mk) {
+      var ok = true;
+      if (attr === 'god') {
+        var g = mk.getAttribute('data-gods') || '';
+        ok = g.indexOf(value) !== -1;
+      } else if (attr === 'period') {
+        var p = mk.getAttribute('data-period') || '';
+        ok = (value === 'later') ? (p && p !== 'x' && p !== 'xii' && p !== 'xi') : (p === value || (value === 'xii' && p === 'xi'));
+      }
+      mk.style.opacity = ok ? '1' : '0.18';
+      mk.style.pointerEvents = ok ? '' : 'none';
+    });
+  }
+
+  extra.addEventListener('click', function (e) {
+    var btn = e.target.closest('button');
+    if (!btn) return;
+    extra.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', 'false'); });
+    btn.setAttribute('aria-pressed', 'true');
+    if (btn.dataset.god) applyFilter('god', btn.dataset.god);
+    if (btn.dataset.period) applyFilter('period', btn.dataset.period);
+  });
+
+  // Simple clustering: hide very close points and show count on the first
+  function cluster() {
+    var pts = Array.prototype.slice.call(document.querySelectorAll('.mk.on-view'));
+    var used = {};
+    pts.forEach(function (a, i) {
+      if (used[i]) return;
+      var ax = parseFloat(a.style.left) || 0;
+      var ay = parseFloat(a.style.top) || 0;
+      var group = [a];
+      pts.forEach(function (b, j) {
+        if (i === j || used[j]) return;
+        var bx = parseFloat(b.style.left) || 0;
+        var by = parseFloat(b.style.top) || 0;
+        var d = Math.hypot(ax - bx, ay - by);
+        if (d < 28) { group.push(b); used[j] = true; }
+      });
+      if (group.length > 1) {
+        a.querySelector('span').textContent = group.length;
+        a.title = group.length + ' близких точки';
+        for (var k = 1; k < group.length; k++) group[k].style.display = 'none';
+      }
+    });
+  }
+  // Run after a short delay so existing map JS has positioned points
+  setTimeout(cluster, 600);
+})();
