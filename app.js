@@ -780,3 +780,22 @@
   // Run after a short delay so existing map JS has positioned points
   setTimeout(cluster, 600);
 })();
+
+/* Short / Full view toggle */
+(function () {
+  var btn = document.getElementById('viewtoggle');
+  if (!btn) return;
+  var key = 'slavic-gods-view';
+  function apply(short) {
+    document.body.classList.toggle('shortmode', short);
+    btn.setAttribute('aria-pressed', short ? 'true' : 'false');
+    btn.textContent = short ? 'Подробно' : 'Коротко';
+    try { localStorage.setItem(key, short ? 'short' : 'full'); } catch (e) {}
+  }
+  var saved = null;
+  try { saved = localStorage.getItem(key); } catch (e) {}
+  apply(saved === 'short');
+  btn.addEventListener('click', function () {
+    apply(!document.body.classList.contains('shortmode'));
+  });
+})();
