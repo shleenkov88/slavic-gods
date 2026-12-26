@@ -653,3 +653,24 @@
     ui();
   });
 })();
+
+/* Map filters Dec 2026 */
+(function () {
+  var filters = document.querySelector('.mapfilters');
+  if (!filters) return;
+  filters.addEventListener('click', function (e) {
+    var btn = e.target.closest('button[data-filter]');
+    if (!btn) return;
+    filters.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', 'false'); });
+    btn.setAttribute('aria-pressed', 'true');
+    var f = btn.getAttribute('data-filter');
+    document.querySelectorAll('.mk').forEach(function (mk) {
+      var show = true;
+      if (f === 'approx') show = mk.classList.contains('ap');
+      else if (f === 'relic') show = mk.classList.contains('m-a');
+      else if (f === 'source') show = !mk.classList.contains('ap');
+      mk.style.opacity = show ? '1' : '0.25';
+      mk.style.pointerEvents = show ? '' : 'none';
+    });
+  });
+})();
