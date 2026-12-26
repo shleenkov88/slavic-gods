@@ -579,7 +579,7 @@
   $$('audio[data-title]').forEach(function (a) {
     var title = a.getAttribute('data-title');
     a.removeAttribute('controls');
-    a.preload = 'none';
+    a.preload = 'metadata';
     var box = document.createElement('div');
     box.className = 'player';
     box.setAttribute('role', 'group');
@@ -629,6 +629,8 @@
       if (pending !== null && isFinite(a.duration)) { a.currentTime = pending * a.duration; pending = null; }
       ui();
     });
+    // Force metadata load so duration is visible immediately
+    if (a.readyState < 1) a.load();
     a.addEventListener('error', function () { setPlaying(false); time.textContent = 'ошибка загрузки'; });
     function seekTo(frac) {
       frac = Math.max(0, Math.min(1, frac));
