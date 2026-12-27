@@ -1081,3 +1081,49 @@ body.shortmode .more,
 body.shortmode .scale, 
 body.shortmode details.more,
 body.shortmode .brief { display: none !important; }
+
+/* Floating mascot guide */
+.mascot {
+  position: fixed;
+  right: 18px;
+  bottom: 80px;
+  width: 72px;
+  height: 72px;
+  z-index: 40;
+  pointer-events: none;
+  transition: transform 0.4s ease-out;
+  filter: drop-shadow(0 4px 8px rgba(0,0,0,.5));
+}
+.mascot img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  animation: mascot-float 4s ease-in-out infinite;
+}
+@keyframes mascot-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+.mascot-tip {
+  position: absolute;
+  right: 80px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: #1a120a;
+  color: var(--ink);
+  border: 1px solid var(--gold);
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 14px;
+  line-height: 1.35;
+  max-width: 220px;
+  white-space: normal;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+.mascot.show-tip .mascot-tip { opacity: 1; }
+@media (max-width: 700px) {
+  .mascot { width: 56px; height: 56px; right: 10px; bottom: 70px; }
+  .mascot-tip { right: 64px; max-width: 160px; font-size: 13px; }
+}
