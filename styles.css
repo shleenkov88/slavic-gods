@@ -1134,3 +1134,7 @@ body.shortmode .brief { display: none !important; }
   opacity: 1;
   transform: translateY(0);
 }
+
+
+/* In short mode hide the original "who" paragraph to avoid duplication */
+body.shortmode .who { display: none; }
