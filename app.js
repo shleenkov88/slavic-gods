@@ -801,3 +801,46 @@
     apply(!document.body.classList.contains('shortmode'));
   });
 })();
+
+/* Floating mascot guide */
+(function () {
+  var m = document.getElementById('mascot');
+  if (!m) return;
+  var tip = document.getElementById('mascot-tip');
+  var tips = [
+    'Зелёная метка — есть в источниках.',
+    'Жёлтая — гипотеза исследователей.',
+    'Красная — поздняя реконструкция или выдумка.',
+    'Кнопка «Коротко» убирает длинные разборы.',
+    'На карте точки ведут к карточкам.',
+    'Озвучка читает короткий пересказ.'
+  ];
+  var i = 0;
+  var lastY = 0;
+  var timer = null;
+
+  function showTip() {
+    tip.textContent = tips[i % tips.length];
+    i++;
+    m.classList.add('show-tip');
+    clearTimeout(timer);
+    timer = setTimeout(function () { m.classList.remove('show-tip'); }, 4200);
+  }
+
+  window.addEventListener('scroll', function () {
+    var y = window.scrollY;
+    var dy = y - lastY;
+    lastY = y;
+    // Gentle horizontal drift based on scroll direction
+    var drift = Math.max(-12, Math.min(12, dy * 0.15));
+    m.style.transform = 'translateX(' + (-drift) + 'px)';
+  }, { passive: true });
+
+  // Show a tip every ~18 seconds, and once on first scroll
+  setTimeout(showTip, 2500);
+  setInterval(showTip, 18000);
+  var shown = false;
+  window.addEventListener('scroll', function () {
+    if (!shown && window.scrollY > 300) { shown = true; showTip(); }
+  }, { passive: true });
+})();
