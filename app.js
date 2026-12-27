@@ -844,3 +844,33 @@
     if (!shown && window.scrollY > 300) { shown = true; showTip(); }
   }, { passive: true });
 })();
+
+/* Force mascot tips and scroll drift */
+(function () {
+  var m = document.getElementById('mascot');
+  if (!m) return;
+  var tip = m.querySelector('.mascot-tip') || document.getElementById('mascot-tip');
+  if (!tip) return;
+  var tips = [
+    'Зелёная метка — есть в источниках.',
+    'Жёлтая — гипотеза.',
+    'Кнопка «Коротко» убирает длинные тексты.',
+    'Точки на карте ведут к карточкам.',
+    'Озвучка читает короткий пересказ.'
+  ];
+  var n = 0;
+  function show() {
+    tip.textContent = tips[n++ % tips.length];
+    m.classList.add('show-tip');
+    setTimeout(function () { m.classList.remove('show-tip'); }, 3500);
+  }
+  setTimeout(show, 1800);
+  setInterval(show, 16000);
+  var last = 0;
+  window.addEventListener('scroll', function () {
+    var y = window.scrollY;
+    var d = Math.max(-8, Math.min(8, (y - last) * 0.12));
+    last = y;
+    m.style.transform = 'translateX(' + (-d) + 'px)';
+  }, { passive: true });
+})();
