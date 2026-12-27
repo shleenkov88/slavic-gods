@@ -802,75 +802,44 @@
   });
 })();
 
-/* Floating mascot guide */
+
+
+/* Mascot: reliable tips + gentle scroll drift */
 (function () {
   var m = document.getElementById('mascot');
   if (!m) return;
-  var tip = document.getElementById('mascot-tip');
+  var tip = m.querySelector('.mascot-tip');
+  if (!tip) return;
+
   var tips = [
     'Зелёная метка — есть в источниках.',
     'Жёлтая — гипотеза исследователей.',
-    'Красная — поздняя реконструкция или выдумка.',
     'Кнопка «Коротко» убирает длинные разборы.',
-    'На карте точки ведут к карточкам.',
+    'Точки на карте ведут к карточкам.',
     'Озвучка читает короткий пересказ.'
   ];
-  var i = 0;
-  var lastY = 0;
-  var timer = null;
+  var idx = 0;
 
   function showTip() {
-    tip.textContent = tips[i % tips.length];
-    i++;
+    tip.textContent = tips[idx % tips.length];
+    idx++;
     m.classList.add('show-tip');
-    clearTimeout(timer);
-    timer = setTimeout(function () { m.classList.remove('show-tip'); }, 4200);
+    setTimeout(function () {
+      m.classList.remove('show-tip');
+    }, 3800);
   }
 
+  // First tip soon, then regularly
+  setTimeout(showTip, 1200);
+  setInterval(showTip, 14000);
+
+  // Gentle horizontal drift on scroll
+  var lastY = window.scrollY;
   window.addEventListener('scroll', function () {
     var y = window.scrollY;
     var dy = y - lastY;
     lastY = y;
-    // Gentle horizontal drift based on scroll direction
-    var drift = Math.max(-12, Math.min(12, dy * 0.15));
-    m.style.transform = 'translateX(' + (-drift) + 'px)';
-  }, { passive: true });
-
-  // Show a tip every ~18 seconds, and once on first scroll
-  setTimeout(showTip, 2500);
-  setInterval(showTip, 18000);
-  var shown = false;
-  window.addEventListener('scroll', function () {
-    if (!shown && window.scrollY > 300) { shown = true; showTip(); }
-  }, { passive: true });
-})();
-
-/* Force mascot tips and scroll drift */
-(function () {
-  var m = document.getElementById('mascot');
-  if (!m) return;
-  var tip = m.querySelector('.mascot-tip') || document.getElementById('mascot-tip');
-  if (!tip) return;
-  var tips = [
-    'Зелёная метка — есть в источниках.',
-    'Жёлтая — гипотеза.',
-    'Кнопка «Коротко» убирает длинные тексты.',
-    'Точки на карте ведут к карточкам.',
-    'Озвучка читает короткий пересказ.'
-  ];
-  var n = 0;
-  function show() {
-    tip.textContent = tips[n++ % tips.length];
-    m.classList.add('show-tip');
-    setTimeout(function () { m.classList.remove('show-tip'); }, 3500);
-  }
-  setTimeout(show, 1800);
-  setInterval(show, 16000);
-  var last = 0;
-  window.addEventListener('scroll', function () {
-    var y = window.scrollY;
-    var d = Math.max(-8, Math.min(8, (y - last) * 0.12));
-    last = y;
-    m.style.transform = 'translateX(' + (-d) + 'px)';
+    var shift = Math.max(-10, Math.min(10, dy * 0.18));
+    m.style.transform = 'translateX(' + (-shift) + 'px)';
   }, { passive: true });
 })();
